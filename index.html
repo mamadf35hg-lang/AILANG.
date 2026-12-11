@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<title>AILANG</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#0b0f19;--panel:#111827;--panel2:#182235;--line:#26344b;--text:#f4f7ff;--muted:#91a0b8;--blue:#6c8cff;--cyan:#55d6d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263d70 0%,#101827 35%,var(--bg) 72%);color:var(--text);font-family:Vazirmatn,system-ui,sans-serif;min-height:100vh}
+.app{height:100dvh;max-width:1100px;margin:auto;display:flex;flex-direction:column;padding:0 22px}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;flex-shrink:0}
+.brand{font-size:23px;font-weight:800;letter-spacing:1.5px;direction:ltr;background:linear-gradient(100deg,#a8b8ff,#63ddd5);background-clip:text;color:transparent}
+.status{font-size:12px;color:#8da2bf;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;background:#55d6a5;border-radius:50%;box-shadow:0 0 12px #55d6a5}
+main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:850px;width:100%;margin:0 auto}
+.welcome{margin:auto 0;text-align:center;padding:35px 10px 24px}.orb{width:76px;height:76px;margin:0 auto 20px;border-radius:25px;background:linear-gradient(145deg,#829aff,#49d5d0);display:grid;place-items:center;box-shadow:0 12px 45px #638dff35;color:#0c1730;font-size:32px;font-weight:800;direction:ltr}
+h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px;direction:ltr;letter-spacing:1px}.welcome p{color:var(--muted);font-size:14px;margin:0}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:620px;margin:28px auto 0;width:100%}
+.suggestion{border:1px solid var(--line);background:#121c2caa;color:#dce6fa;border-radius:15px;padding:14px;text-align:right;font:inherit;font-size:13px;cursor:pointer;transition:.2s}
+.suggestion:hover{border-color:#718dff;background:#1a2940}
+#messages{display:none;overflow:auto;flex:1;padding:26px 0 18px;scrollbar-width:thin;scrollbar-color:#34445f transparent}
+.message{display:flex;gap:12px;margin:0 0 24px;align-items:flex-start}.avatar{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:800;direction:ltr}
+.user .avatar{background:#263653;color:#c5d5ff}.assistant .avatar{background:linear-gradient(145deg,#829aff,#49d5d0);color:#0b1730}
+.bubble{line-height:1.95;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;padding:3px 0;max-width:100%}.user .bubble{background:#17243a;border:1px solid #283a57;border-radius:16px;padding:10px 14px}
+.composer-wrap{padding:14px 0 max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b0f19 25%)}
+.composer{display:flex;align-items:flex-end;gap:10px;background:#151f30;border:1px solid #31415b;border-radius:20px;padding:10px 12px;box-shadow:0 12px 40px #0004}
+textarea{resize:none;max-height:160px;min-height:30px;flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;line-height:1.8;padding:3px 2px}
+textarea::placeholder{color:#7e8da5}
+.send{width:42px;height:42px;border:0;border-radius:14px;background:linear-gradient(135deg,#829aff,#53d7d1);color:#0b1730;font-size:20px;cursor:pointer;display:grid;place-items:center;flex-shrink:0}.send:disabled{opacity:.45;cursor:not-allowed}
+.hint{text-align:center;color:#718099;font-size:10px;margin-top:9px}
+.error{color:#ff9a9a}
+@media(max-width:600px){.app{padding:0 14px}header{height:64px}.suggestions{grid-template-columns:1fr}.welcome{padding-top:20px}.suggestion{padding:12px}.message{gap:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">AILANG</div><div class="status"><span class="dot"></span><span>آنلاین</span></div></header>
+<main>
+<section class="welcome" id="welcome">
+<div class="orb">A</div><h1>AILANG</h1><p>چه کاری می‌تونم برات انجام بدم؟</p>
+<div class="suggestions">
+<button class="suggestion">یک ایده خلاقانه برای پروژه بهم بده</button>
+<button class="suggestion">این موضوع رو ساده و کامل توضیح بده</button>
+<button class="suggestion">برای یادگیری برنامه‌نویسی راهنمایی کن</button>
+<button class="suggestion">یک متن حرفه‌ای برام بنویس</button>
+</div>
+</section>
+<section id="messages" aria-live="polite"></section>
+<div class="composer-wrap">
+<div class="composer"><textarea id="prompt" rows="1" placeholder="پیامت رو اینجا بنویس..." aria-label="پیام"></textarea><button class="send" id="send" aria-label="ارسال">➤</button></div>
+<div class="hint" id="hint"></div>
+</div>
+</main>
+</div>
+<script>
+const API_URL = "YOUR_CLOUDFLARE_WORKER_URL";
+const promptBox=document.getElementById('prompt'),sendBtn=document.getElementById('send'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome'),hint=document.getElementById('hint');
+let history=[];
+function addMessage(role,text){welcome.style.display='none';messages.style.display='block';const row=document.createElement('div');row.className='message '+role;const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'شما':'A';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(avatar,bubble);messages.append(row);messages.scrollTop=messages.scrollHeight;return bubble}
+async function send(text){text=(text||promptBox.value).trim();if(!text||sendBtn.disabled)return;if(API_URL==='YOUR_CLOUDFLARE_WORKER_URL'){hint.textContent='ابتدا آدرس Worker را در فایل index.html وارد کن.';hint.className='hint error';return}
+promptBox.value='';promptBox.style.height='auto';addMessage('user',text);history.push({role:'user',parts:[{text}]});sendBtn.disabled=true;hint.textContent='در حال پاسخ‌گویی...';const bubble=addMessage('assistant','…');
+try{const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:history})});const data=await res.json();if(!res.ok)throw new Error(data.error||'خطا در ارتباط با سرور');const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'پاسخی دریافت نشد.';bubble.textContent=answer;history.push({role:'model',parts:[{text:answer}]});hint.textContent='';}
+catch(e){bubble.textContent='مشکلی پیش آمد: '+e.message;bubble.classList.add('error');history.pop();hint.textContent='';}
+finally{sendBtn.disabled=false;promptBox.focus();messages.scrollTop=messages.scrollHeight}}
+sendBtn.addEventListener('click',()=>send());promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,160)+'px'});
+document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>send(b.textContent)));
+</script>
+</body></html>
